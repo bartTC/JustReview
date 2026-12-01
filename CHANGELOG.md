@@ -4,6 +4,14 @@ All notable changes to JustReview. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Switch Worktree lists the main worktree and the linked worktrees under headers of their own,
+  so a worktree folder named like a branch no longer reads as a branch. Each worktree's path
+  shows when the pointer rests on it.
+
 ## [1.5.0] - 2026-11-27
 
 ### Added

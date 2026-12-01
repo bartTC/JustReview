@@ -263,23 +263,36 @@ struct WorktreeMenu: View {
 }
 
 /// The repository's worktrees as menu items, the shown one checked. Picking another one shows
-/// it in this window.
+/// it in this window. The main worktree (git lists it first) and the linked ones are in
+/// sections of their own, with headers: a folder named like a branch ("main") otherwise
+/// reads as a branch, and the headers say that each row is a worktree.
 struct WorktreeMenuItems: View {
     @ObservedObject var model: RepoModel
     let handle: WindowHandle
 
     var body: some View {
-        ForEach(model.worktrees) { worktree in
-            Toggle(title(worktree), isOn: Binding(
-                get: { model.isCurrent(worktree) },
-                set: { on in
-                    guard on else { return }
-                    model.saveEditing() // an open annotation editor belongs to this worktree
-                    WindowRouter.shared.switchWorktree(to: worktree.path, from: handle)
-                }))
-                // The branch in a pill at the right, like next to the repository's name.
-                .badge(worktree.branch)
+        if let main = model.worktrees.first {
+            Section("Main Worktree") { item(main) }
         }
+        let linked = model.worktrees.dropFirst()
+        if !linked.isEmpty {
+            Section("Linked Worktrees") {
+                ForEach(linked) { item($0) }
+            }
+        }
+    }
+
+    private func item(_ worktree: Worktree) -> some View {
+        Toggle(title(worktree), isOn: Binding(
+            get: { model.isCurrent(worktree) },
+            set: { on in
+                guard on else { return }
+                model.saveEditing() // an open annotation editor belongs to this worktree
+                WindowRouter.shared.switchWorktree(to: worktree.path, from: handle)
+            }))
+            // The branch in a pill at the right, like next to the repository's name.
+            .badge(worktree.branch)
+            .help((worktree.path as NSString).abbreviatingWithTildeInPath)
     }
 
     /// The worktree's folder name; the whole path where folders share a name.
