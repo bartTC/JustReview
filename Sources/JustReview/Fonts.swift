@@ -14,6 +14,10 @@ enum FontPrefs {
     static let tabWidth = "tabWidth"
     static let defaultTabWidth = 4
 
+    /// A vertical hairline in the diff after this many characters; 0 turns it off.
+    static let columnGuide = "columnGuide"
+    static let defaultColumnGuide = 80
+
     static var currentTabWidth: Int {
         let w = UserDefaults.standard.integer(forKey: tabWidth)
         return w > 0 ? w : defaultTabWidth

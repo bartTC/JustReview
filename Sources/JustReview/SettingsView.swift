@@ -61,12 +61,14 @@ private struct GeneralSettings: View {
     @AppStorage(AppAppearance.key) private var appearance: AppAppearance = .system
     @AppStorage("syntaxHighlighting") private var syntaxHighlighting = true
     @AppStorage(FontPrefs.tabWidth) private var tabWidth = FontPrefs.defaultTabWidth
+    @AppStorage(FontPrefs.columnGuide) private var columnGuide = FontPrefs.defaultColumnGuide
 
     var body: some View {
         SettingsPane {
             appearance = .system
             syntaxHighlighting = true
             tabWidth = FontPrefs.defaultTabWidth
+            columnGuide = FontPrefs.defaultColumnGuide
         } content: {
             Section {
                 Picker("Appearance", selection: $appearance) {
@@ -80,6 +82,22 @@ private struct GeneralSettings: View {
                 Picker("Tab width", selection: $tabWidth) {
                     ForEach([2, 3, 4, 8], id: \.self) { Text("\($0) spaces").tag($0) }
                 }
+            }
+            Section {
+                LabeledContent("Column guide") {
+                    HStack(spacing: 4) {
+                        TextField("Column guide", value: $columnGuide, format: .number.grouping(.never))
+                            .labelsHidden()
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 48)
+                        Stepper("Column guide", value: $columnGuide, in: 0...999)
+                            .labelsHidden()
+                    }
+                }
+            } footer: {
+                Text("A vertical line in the diff after this many characters. 0 turns it off.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
     }

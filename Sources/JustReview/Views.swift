@@ -690,6 +690,51 @@ private struct DiffLineModeKey: EnvironmentKey {
     static let defaultValue = DiffLineMode.wrap
 }
 
+private struct DiffColumnGuideKey: EnvironmentKey {
+    static let defaultValue: Int? = nil
+}
+
+/// Reads the column guide setting once for all rows of a diff.
+private struct ColumnGuideSetting: ViewModifier {
+    @AppStorage(FontPrefs.columnGuide) private var column = FontPrefs.defaultColumnGuide
+
+    func body(content: Content) -> some View {
+        content.environment(\.diffColumnGuide, column > 0 ? column : nil)
+    }
+}
+
+/// The column guide behind a line of code: a vertical hairline after the guide's column, running
+/// through the line's vertical padding so that it continues from line to line. Left out where
+/// the code is narrower than that (one half of side by side), so it doesn't cross into the
+/// other half.
+private struct ColumnGuideLine: View {
+    @Environment(\.diffColumnGuide) private var guide
+    @Environment(\.diffColumnWidth) private var columnWidth
+    @Environment(\.diffLinePadding) private var linePadding
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        if let guide {
+            // The code starts one column in (its leading padding). One pixel wide, on a pixel.
+            let x = (columnWidth * CGFloat(guide + 1) * displayScale).rounded() / displayScale
+            ColumnGuideShape(x: x, width: 1 / displayScale)
+                .fill(.quaternary)
+                .padding(.vertical, -linePadding)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
+private struct ColumnGuideShape: Shape {
+    let x: CGFloat
+    let width: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        guard x + width <= rect.width else { return Path() }
+        return Path(CGRect(x: rect.minX + x, y: rect.minY, width: width, height: rect.height))
+    }
+}
+
 extension View {
     /// Font, line height, theme colors and line mode for diff rows.
     func diffRowsStyle(font: Font, size: Double, lineHeight: Double, column: CGFloat,
@@ -702,6 +747,7 @@ extension View {
             .environment(\.diffLineNumberColor, theme.lineNumber.map { Color(nsColor: $0) })
             .foregroundStyle(theme.text.map { Color(nsColor: $0) } ?? Color.primary)
             .environment(\.diffLineMode, lineMode)
+            .modifier(ColumnGuideSetting())
     }
 
     /// Applies the current line mode to a line of diff text.
@@ -743,6 +789,12 @@ extension EnvironmentValues {
     var diffAnnotatable: Bool {
         get { self[DiffAnnotatableKey.self] }
         set { self[DiffAnnotatableKey.self] = newValue }
+    }
+
+    /// The column after which the column guide is drawn; nil when it isn't shown.
+    var diffColumnGuide: Int? {
+        get { self[DiffColumnGuideKey.self] }
+        set { self[DiffColumnGuideKey.self] = newValue }
     }
 
     /// How long diff lines are shown (wrap / scroll sideways / truncate).
@@ -975,6 +1027,7 @@ struct UnifiedRowView: View {
                             .diffLine(lineMode)
                             .padding(.leading, columnWidth)
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .background { ColumnGuideLine() }
                     }
                     .padding(.vertical, linePadding)
                     .background(GutterBackground(kind: row.kind,
@@ -1094,6 +1147,7 @@ private struct SideCellView: View {
                     .diffLine(lineMode)
                     .padding(.leading, columnWidth)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .background { ColumnGuideLine() }
             }
             .padding(.vertical, linePadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -6,6 +6,11 @@ All notable changes to JustReview. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Column guide: a vertical hairline in the diff after 80 characters. Settings → General sets
+  the column; 0 turns it off.
+
 ### Changed
 
 - Switch Worktree lists the main worktree and the linked worktrees under headers of their own,
