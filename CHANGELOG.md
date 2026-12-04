@@ -17,6 +17,11 @@ All notable changes to JustReview. The format follows
   so a worktree folder named like a branch no longer reads as a branch. Each worktree's path
   shows when the pointer rests on it.
 
+### Fixed
+
+- A file removed from the index but kept on disk (`git rm --cached`) is listed once, as
+  deleted, instead of twice (deleted and untracked).
+
 ## [1.5.0] - 2026-11-27
 
 ### Added

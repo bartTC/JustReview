@@ -109,8 +109,12 @@ enum Git {
 
         var changes = parseNameStatus(r.text)
 
+        // A file removed from the index but still on disk (`git rm --cached`) is both a deletion
+        // and untracked; it's listed once, as the deletion, so each path has one entry.
+        let listed = Set(changes.map(\.path))
         let untracked = try run(["ls-files", "--others", "--exclude-standard", "-z"], in: root)
-        for path in untracked.text.split(separator: "\0", omittingEmptySubsequences: true) {
+        for path in untracked.text.split(separator: "\0", omittingEmptySubsequences: true)
+            where !listed.contains(String(path)) {
             changes.append(FileChange(status: "?", path: String(path), oldPath: nil))
         }
 
